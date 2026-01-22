@@ -25,6 +25,8 @@ export interface ProductionData {
   unit: string;
   year: number;
   value?: number;
+  lat?: number;
+  lng?: number;
 }
 
 export interface BassinProduction {

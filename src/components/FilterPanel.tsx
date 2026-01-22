@@ -1,8 +1,17 @@
 import React from 'react';
-import { Filter, X } from 'lucide-react';
+import { Filter, X, RotateCcw } from 'lucide-react';
 import { FilterState, ProductionSector } from '@/types';
 import { SECTORS, CAMEROON_REGIONS } from '@/constants';
 import { getSectorIcon } from '@/utils';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -17,8 +26,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   isOpen,
   onToggle,
 }) => {
-  const handleSectorChange = (sector: ProductionSector | 'all') => {
-    onFilterChange({ ...filters, sector, productType: 'all' });
+  const handleSectorChange = (sector: string) => {
+    onFilterChange({ ...filters, sector: sector as ProductionSector | 'all', productType: 'all' });
   };
 
   const handleRegionChange = (region: string) => {
@@ -37,105 +46,118 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
   return (
     <>
       {/* Toggle Button */}
-      <button
+      <Button
+        variant="secondary"
+        size="icon"
         onClick={onToggle}
-        className="fixed top-24 left-4 z-[1000] bg-white shadow-lg rounded-lg p-3 hover:bg-gray-50 transition-colors"
+        className={`fixed top-20 left-4 z-[1000] shadow-xl rounded-full transition-all duration-300 ${
+          isOpen ? 'translate-x-72' : 'translate-x-0'
+        }`}
       >
-        {isOpen ? <X className="w-6 h-6" /> : <Filter className="w-6 h-6" />}
-      </button>
+        {isOpen ? <X className="w-5 h-5" /> : <Filter className="w-5 h-5" />}
+      </Button>
 
       {/* Filter Panel */}
-      <div
-        className={`fixed top-24 left-4 z-[999] bg-white rounded-lg shadow-2xl transition-all duration-300 ${
-          isOpen ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'
-        } w-80 max-h-[calc(100vh-7rem)] overflow-y-auto`}
+      <aside
+        className={`fixed top-20 left-0 z-[999] h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-md shadow-2xl transition-all duration-300 ease-in-out border-r border-gray-100 ${
+          isOpen ? 'w-80 opacity-100' : 'w-0 opacity-0 pointer-events-none'
+        } overflow-hidden`}
       >
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-800">Filtres</h2>
-            <button
-              onClick={handleReset}
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-            >
-              Réinitialiser
-            </button>
-          </div>
-
-          {/* Secteur */}
-          <div className="mb-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Secteur de production
-            </label>
-            <div className="space-y-2">
-              <button
-                onClick={() => handleSectorChange('all')}
-                className={`w-full px-4 py-3 rounded-lg text-left transition-all ${
-                  filters.sector === 'all'
-                    ? 'bg-primary-50 border-2 border-primary-500 text-primary-700'
-                    : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
-                }`}
-              >
-                <span className="font-medium">Tous les secteurs</span>
-              </button>
-              {SECTORS.map((sector) => (
-                <button
-                  key={sector.value}
-                  onClick={() => handleSectorChange(sector.value)}
-                  className={`w-full px-4 py-3 rounded-lg text-left transition-all flex items-center space-x-3 ${
-                    filters.sector === sector.value
-                      ? 'bg-primary-50 border-2 border-primary-500 text-primary-700'
-                      : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
-                  }`}
-                >
-                  <span className="text-2xl">{sector.icon}</span>
-                  <span className="font-medium">{sector.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Région */}
-          <div className="mb-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Région
-            </label>
-            <select
-              value={filters.region}
-              onChange={(e) => handleRegionChange(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-            >
-              <option value="all">Toutes les régions</option>
-              {CAMEROON_REGIONS.map((region) => (
-                <option key={region} value={region}>
-                  {region}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Active Filters Summary */}
-          {(filters.sector !== 'all' || filters.region !== 'all') && (
-            <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-800 font-medium mb-2">
-                Filtres actifs :
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {filters.sector !== 'all' && (
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                    {getSectorIcon(filters.sector as ProductionSector)}{' '}
-                    {SECTORS.find((s) => s.value === filters.sector)?.label}
-                  </span>
-                )}
-                {filters.region !== 'all' && (
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                    📍 {filters.region}
-                  </span>
-                )}
+        <div className="w-80 h-full flex flex-col">
+          <div className="p-6 border-b border-gray-100 bg-gray-50/50">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Filter className="w-5 h-5 text-primary-600" />
+                <h2 className="text-xl font-bold text-gray-900">Filtres</h2>
               </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+                className="text-primary-600 hover:text-primary-700 hover:bg-primary-50 space-x-1"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Reset</span>
+              </Button>
             </div>
-          )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6 space-y-8">
+            {/* Secteur */}
+            <section>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4 block">
+                Secteur d'activité
+              </label>
+              <div className="grid grid-cols-1 gap-2">
+                <Button
+                  variant={filters.sector === 'all' ? 'default' : 'outline'}
+                  onClick={() => handleSectorChange('all')}
+                  className="justify-start h-12"
+                >
+                  <span className="mr-3">🌍</span>
+                  Tous les secteurs
+                </Button>
+                {SECTORS.map((sector) => (
+                  <Button
+                    key={sector.value}
+                    variant={filters.sector === sector.value ? 'default' : 'outline'}
+                    onClick={() => handleSectorChange(sector.value)}
+                    className="justify-start h-12"
+                  >
+                    <span className="mr-3 text-lg">{sector.icon}</span>
+                    {sector.label}
+                  </Button>
+                ))}
+              </div>
+            </section>
+
+            {/* Région */}
+            <section>
+              <label className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4 block">
+                Région Administrative
+              </label>
+              <Select value={filters.region} onValueChange={handleRegionChange}>
+                <SelectTrigger className="w-full h-12 bg-white">
+                  <SelectValue placeholder="Choisir une région" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Toutes les régions</SelectItem>
+                  {CAMEROON_REGIONS.map((region) => (
+                    <SelectItem key={region} value={region}>
+                      {region}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </section>
+
+            {/* Stats Summary Card */}
+            <Card className="bg-primary-50 border-primary-100 shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold text-primary-800">
+                  Résumé des filtres
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-primary-700/70">Secteur:</span>
+                    <span className="font-bold text-primary-800">
+                      {filters.sector === 'all' ? 'Général' : SECTORS.find(s => s.value === filters.sector)?.label}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-primary-700/70">Région:</span>
+                    <span className="font-bold text-primary-800">
+                      {filters.region === 'all' ? 'Cameroun' : filters.region}
+                    </span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </aside>
     </>
   );
 };

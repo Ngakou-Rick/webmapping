@@ -43,9 +43,7 @@ export const debounce = <T extends (...args: any[]) => any>(
   };
 };
 
-export const cn = (...classes: (string | undefined | null | false)[]): string => {
-  return classes.filter(Boolean).join(' ');
-};
+export { cn } from './cn';
 
 export const getIntensityColor = (value: number, max: number): string => {
   const ratio = value / max;
